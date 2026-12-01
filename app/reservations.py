@@ -41,3 +41,39 @@ def create_reservation(user_id, perf_id, seat_ids):
 
             if len(valid_seats) != len(seat_ids):
                 raise ValueError("Invalid seats for this performance")
+
+            # Check for existing bookings
+            cur.execute("""
+                        SELECT ri.seat_id FROM reservation_items AS ri
+                        JOIN reservations AS r
+                        ON ri.reservation_id = r.reservation_id
+                        AND ri.seat_id = ANY(%s)
+                        AND ri.perf_id = %s
+                        AND r.status = 'CONFIRMED'
+            """, (seat_ids, perf_id))
+
+            booked_seats = cur.fetchall()
+
+            # If one or more seats are already booked
+            if booked_seats:
+                raise ValueError("One or more seats already booked")
+
+            # Insert the reservation
+            cur.execute("""
+                        INSERT INTO reservations (user_id, status)
+                        VALUES (%s, 'CONFIRMED')
+                        RETURNING reservation_id
+            """, (user_id, ))
+
+            # Fetch the reservation id
+            reservation_id = cur.fetchone()[0]
+
+            # Insert reservation items
+            for seat_id in seat_ids:
+                cur.execute("""
+                            INSERT INTO reservation_items (reservation_id, perf_id, seat_id, price_at_booking)
+                            VALUES (%s, %s, %s, %s)
+                """, (reservation_id, perf_id, seat_id, base_price))
+
+            # return the reservation id
+            return reservation_id

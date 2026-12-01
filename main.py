@@ -1,6 +1,7 @@
 # Imports
 from app.database import get_connection
 from app.queries import get_events, get_event, get_performances, get_available_seats, get_user_reservations
+from app.reservations import create_reservation
 
 def main():
 
@@ -36,6 +37,22 @@ def main():
 
     # All reservations by user with user id=999
     print("All reservations by user with user id 999: ", get_user_reservations(999))
+
+    # Booking a seat test : by user id, performance id, and seat ids
+    # print(create_reservation(1, 3, [29, 30]))
+
+    # Verify seats and user reservations after booking - commented after test
+    # print(get_available_seats(3))
+    # print(get_user_reservations(1))
+
+    # Double booking prevention
+    try:
+        print(create_reservation(2, 3, [29, 31]))
+    except ValueError as e:
+        print(e)
+
+    # Verify that seat 31 remains available
+    print(get_available_seats(3))
 
 if __name__ == "__main__":
     main()
