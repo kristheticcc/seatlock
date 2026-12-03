@@ -1,7 +1,7 @@
 # Imports
 from app.database import get_connection
 from app.queries import get_events, get_event, get_performances, get_available_seats, get_user_reservations
-from app.reservations import create_reservation
+from app.reservations import create_reservation, cancel_reservation
 
 def main():
 
@@ -39,11 +39,11 @@ def main():
     print("All reservations by user with user id 999: ", get_user_reservations(999))
 
     # Booking a seat test : by user id, performance id, and seat ids
-    # print(create_reservation(1, 3, [29, 30]))
+    print(create_reservation(1, 3, [29, 30]))
 
     # Verify seats and user reservations after booking - commented after test
-    # print(get_available_seats(3))
-    # print(get_user_reservations(1))
+    print(get_available_seats(3))
+    print(get_user_reservations(1))
 
     # Double booking prevention
     try:
@@ -53,6 +53,30 @@ def main():
 
     # Verify that seat 31 remains available
     print(get_available_seats(3))
+
+    # Reservation Totals Views Test
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT * FROM reservation_totals;")
+            print(cur.fetchall())
+
+    # Audit Log Test
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT * FROM audit_log;")
+            print(cur.fetchall())
+
+    # Index Verification
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""" 
+            SELECT tablename, indexname
+            FROM pg_indexes
+            WHERE schemaname = 'public'
+            ORDER BY tablename, indexname;
+            """)
+            for index in cur.fetchall():
+                print(index)
 
 if __name__ == "__main__":
     main()
