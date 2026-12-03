@@ -73,3 +73,22 @@ def get_user_reservations(user_id):
                         ORDER BY r.created_at DESC;
             """, (user_id, ))
             return cur.fetchall()
+        
+def get_users():
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT * FROM users;")
+            return cur.fetchall()
+
+def delete_event(del_event_id):
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                        DELETE FROM events e
+                        WHERE e.event_id = %s
+                            AND NOT EXISTS (
+                                SELECT 1
+                                FROM performances p
+                                WHERE p.event_id = e.event_id
+                            )   
+                        """,(del_event_id,))
