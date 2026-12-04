@@ -2,6 +2,15 @@
 from app.database import get_connection
 from datetime import datetime
 
+class ReservationMissing:
+    """Reservation not found"""
+
+class ReservationUnowned:
+    """Reservation not owned by entered user"""
+
+class ReservationPreCancelled:
+    """Reservation already cancelled"""
+
 # Function for reserving seat(s) for a performance for the user
 def create_reservation(user_id, perf_id, seat_ids):
     # Validate seat ids (empty or duplicates)
@@ -77,3 +86,45 @@ def create_reservation(user_id, perf_id, seat_ids):
 
             # return the reservation id
             return reservation_id
+        
+def cancel_reservation(user_id,reservation_id):
+     # Serializable transaction
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
+            cur.execute("""
+                        SELECT user_id, status
+                        FROM reservations
+                        WHERE reservation_id = %s
+                        FOR UPDATE
+                        """,(reservation_id,))
+            row = cur.fetchone()
+
+            if row is None:
+                raise ReservationMissing(
+                    f'Reservation #{reservation_id} does not exist'
+                )
+            
+            owner_id, current_status = row
+
+            if owner_id != user_id:
+                raise ReservationUnowned(
+                    f'Reservation #{reservation_id} not owned by user {user_id}'
+                )
+            
+            if current_status == 'CANCELLED':
+                raise ReservationPreCancelled(
+                    f'Reservation already has status of cancelled'
+                )
+            
+            cur.execute(
+                """
+                UPDATE reservations
+                SET status = 'CANCELLED'
+                WHERE reservation_id = %s
+                """,(reservation_id,))
+            
+    return {
+        'success': True,
+        'reservation_id': reservation_id,
+    }

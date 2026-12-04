@@ -65,8 +65,8 @@ CREATE TABLE reservation_items (
     UNIQUE(reservation_id, perf_id, seat_id)
 );
 
--- Schema for table: audit_log
-CREATE TABLE audit_log (
+-- Schema for table: audit_logs
+CREATE TABLE audit_logs (
     audit_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     reservation_id INT NOT NULL REFERENCES reservations(reservation_id),
     old_status TEXT NOT NULL,
