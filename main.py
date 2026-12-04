@@ -1,82 +1,37 @@
-# Imports
-from app.database import get_connection
-from app.queries import get_events, get_event, get_performances, get_available_seats, get_user_reservations
-from app.reservations import create_reservation, cancel_reservation
+import os
+from pathlib import Path
 
-def main():
+from dotenv import load_dotenv
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+from starlette.middleware.sessions import SessionMiddleware
 
-    # Temp test
-    with get_connection() as conn:
-        with conn.cursor() as cur:
-            cur.execute("SELECT current_database();")
-            print(cur.fetchone())
+from app.routers import api, pages
+from app.errors import register_error_handlers
 
-    # All events
-    print("All events:", get_events())
+load_dotenv()
 
-    # Event for event id 1
-    print("Event info for event id 1: ",get_event(1))
+BASE_DIR = Path(__file__).resolve().parent
 
-    # Event for event id 999
-    print("Event info for event id 999: ",get_event(999))
+app = FastAPI(title='Seatlock', version='1.0.0')
 
-    # Performances for event id 1
-    print("Performances for event id 1: ", get_performances(1))
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=os.getenv('SESSION_SECRET', 'dev-only-change-me'),
+    same_site='lax',
+)
 
-    # All available seats for a performance with performance id=1
-    print("Available seats for performance with performance id 1: ", get_available_seats(1))
+app.mount(
+    '/static',
+    StaticFiles(directory=BASE_DIR / 'app' / 'static'),
+    name='static',
+)
 
-    # All available seats for a performance with performance id=3
-    print("Available seats for performance with performance id 3: ", get_available_seats(3))
+register_error_handlers(app)
 
-    # All reservations by user with user id=1
-    print("All reservations by user with user id 1: ", get_user_reservations(1))
+app.include_router(pages.router)
+app.include_router(api.router, prefix='/api', tags=['api'])
 
-    # All reservations by user with user id=3
-    print("All reservations by user with user id 3: ", get_user_reservations(3))
-
-    # All reservations by user with user id=999
-    print("All reservations by user with user id 999: ", get_user_reservations(999))
-
-    # Booking a seat test : by user id, performance id, and seat ids
-    print(create_reservation(1, 3, [29, 30]))
-
-    # Verify seats and user reservations after booking - commented after test
-    print(get_available_seats(3))
-    print(get_user_reservations(1))
-
-    # Double booking prevention
-    try:
-        print(create_reservation(2, 3, [29, 31]))
-    except ValueError as e:
-        print(e)
-
-    # Verify that seat 31 remains available
-    print(get_available_seats(3))
-
-    # Reservation Totals Views Test
-    with get_connection() as conn:
-        with conn.cursor() as cur:
-            cur.execute("SELECT * FROM reservation_totals;")
-            print(cur.fetchall())
-
-    # Audit Log Test
-    with get_connection() as conn:
-        with conn.cursor() as cur:
-            cur.execute("SELECT * FROM audit_log;")
-            print(cur.fetchall())
-
-    # Index Verification
-    with get_connection() as conn:
-        with conn.cursor() as cur:
-            cur.execute("""" 
-            SELECT tablename, indexname
-            FROM pg_indexes
-            WHERE schemaname = 'public'
-            ORDER BY tablename, indexname;
-            """)
-            for index in cur.fetchall():
-                print(index)
-
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    import uvicorn
+    uvicorn.run('main:app', host='127.0.0.1', port=8000, reload=True)

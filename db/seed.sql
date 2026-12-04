@@ -178,7 +178,7 @@ VALUES
 
 
 -- AUDIT LOG
-INSERT INTO audit_log (reservation_id, old_status, new_status)
+INSERT INTO audit_logs (reservation_id, old_status, new_status)
 VALUES
     (1, 'CANCELLED', 'CONFIRMED'),
     (2, 'CANCELLED', 'CONFIRMED'),

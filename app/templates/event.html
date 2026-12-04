@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ event.event_name }}{% endblock %}
+{% block content %}
+<p><a href="/events">&larr; All events</a></p>
+<h1>{{ event.event_name }}</h1>
+<p><span class="tag">{{ event.category }}</span> <span class="muted">{{ event.description }}</span></p>
+
+<h2>Performances</h2>
+{% if not performances %}
+  <p class="muted">No performances are scheduled for this event.</p>
+{% else %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Venue</th><th>City</th><th>Date</th><th>Price</th><th></th></tr></thead>
+  <tbody>
+    {% for p in performances %}
+    <tr{% if p.is_past %} class="past"{% endif %}>
+      <td>{{ p.venue_name }}</td>
+      <td>{{ p.city }}</td>
+      <td>{{ p.starts_at|dt }}</td>
+      <td>{{ p.base_price|money }}</td>
+      <td>
+        {% if p.is_past %}<span class="muted">Past</span>
+        {% else %}<a class="button" href="/performances/{{ p.perf_id }}/seats">Choose seats</a>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted small">Events that have performances can't be deleted.</p>
+{% endif %}
+
+{% if not performances %}
+<form method="post" action="/events/{{ event.event_id }}/delete"
+      onsubmit="return confirm('Delete this event? This cannot be undone.');">
+  <button type="submit" class="danger">Delete event</button>
+</form>
+{% endif %}
+{% endblock %}

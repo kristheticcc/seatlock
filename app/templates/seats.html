@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Seats · {{ performance.event_name }}{% endblock %}
+{% block content %}
+<p><a href="/events/{{ performance.event_id }}">&larr; {{ performance.event_name }}</a></p>
+<h1>{{ performance.event_name }}</h1>
+<p class="muted">{{ performance.venue_name }}, {{ performance.city }} · {{ performance.starts_at|dt }} · {{ performance.base_price|money }} per seat</p>
+
+{% if is_past %}
+  <div class="flash error">This performance has already taken place, so seats can't be booked.</div>
+{% elif seat_count == 0 %}
+  <div class="flash info">This performance is sold out.</div>
+{% else %}
+<form method="post" action="/reservations" id="seat-form" data-price="{{ performance.base_price }}">
+  <input type="hidden" name="perf_id" value="{{ performance.perf_id }}">
+  {% for section, seats in sections.items() %}
+  <fieldset>
+    <legend>{{ section }}</legend>
+    <div class="seat-grid">
+      {% for s in seats %}
+      <label class="seat">
+        <input type="checkbox" name="seat_ids" value="{{ s.seat_id }}">
+        <span>Row {{ s.row_label }} · Seat {{ s.seat_number }}</span>
+      </label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  {% endfor %}
+  <div class="summary">
+    <span id="summary-text">0 seats selected</span>
+    <button type="submit" id="book-btn" disabled>Reserve selected seats</button>
+  </div>
+</form>
+<script>
+(function () {
+  var price = parseFloat(document.getElementById('seat-form').dataset.price);
+  var boxes = document.querySelectorAll('input[name="seat_ids"]');
+  var text = document.getElementById('summary-text');
+  var btn = document.getElementById('book-btn');
+  function update() {
+    var n = document.querySelectorAll('input[name="seat_ids"]:checked').length;
+    text.textContent = n + (n === 1 ? ' seat' : ' seats') + ' selected' +
+      (n ? ' · $' + (n * price).toFixed(2) : '');
+    btn.disabled = n === 0;
+  }
+  boxes.forEach(function (b) { b.addEventListener('change', update); });
+  update();
+})();
+</script>
+{% endif %}
+{% endblock %}

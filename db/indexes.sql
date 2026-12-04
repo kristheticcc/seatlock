@@ -12,4 +12,4 @@ CREATE INDEX ResItemInd ON
 
 --Index for Audit Log
 CREATE INDEX AudLogInd ON
-    audit_log(reservation_id);
+    audit_logs(reservation_id);
