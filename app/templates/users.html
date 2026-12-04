@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Choose a user{% endblock %}
+{% block content %}
+<h1>Who's booking?</h1>
+<p class="muted">Pick a user to browse events and manage reservations.</p>
+<ul class="cards">
+  {% for u in users %}
+  <li class="card{% if user and user.user_id == u.user_id %} selected{% endif %}">
+    <strong>{{ u.full_name }}</strong>
+    <span class="muted">{{ u.email }}</span>
+    <form method="post" action="/select-user">
+      <input type="hidden" name="user_id" value="{{ u.user_id }}">
+      <button type="submit">{% if user and user.user_id == u.user_id %}Selected{% else %}Continue as {{ u.full_name.split(' ')[0] }}{% endif %}</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

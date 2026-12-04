@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Seatlock{% endblock %} · Seatlock</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">Seatlock</a>
+    {% if user %}
+    <nav>
+      <a href="/events">Events</a>
+      <a href="/reservations/{{ user.user_id }}">My reservations</a>
+      <span class="who">{{ user.full_name }}</span>
+      <a href="/">Switch user</a>
+    </nav>
+    {% endif %}
+  </header>
+  <main>
+    {% for f in flashes %}
+      <div class="flash {{ f.kind }}">{{ f.text }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

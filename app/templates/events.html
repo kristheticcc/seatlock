@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Events{% endblock %}
+{% block content %}
+<h1>Events</h1>
+{% if not events %}
+  <p class="muted">There are no events yet.</p>
+{% else %}
+<ul class="cards">
+  {% for e in events %}
+  <li class="card">
+    <span class="tag">{{ e.category }}</span>
+    <strong>{{ e.event_name }}</strong>
+    <span class="muted">{{ e.description }}</span>
+    <a class="button" href="/events/{{ e.event_id }}">View performances</a>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

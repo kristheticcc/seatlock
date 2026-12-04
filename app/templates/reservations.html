@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}My reservations{% endblock %}
+{% block content %}
+<h1>My reservations</h1>
+{% if not reservations %}
+  <p class="muted">You don't have any reservations yet. <a href="/events">Browse events</a>.</p>
+{% endif %}
+{% for r in reservations %}
+<section class="reservation {{ r.status|lower }}">
+  <div class="res-head">
+    <div>
+      <h2>{{ r.event_name }}</h2>
+      <p class="muted">{{ r.venue_name }}, {{ r.city }} · {{ r.starts_at|dt }}</p>
+    </div>
+    <span class="status {{ r.status|lower }}">{{ r.status }}</span>
+  </div>
+  <ul class="seat-list">
+    {% for s in r.seats %}
+    <li>{{ s.section_name }} · Row {{ s.row_label }} · Seat {{ s.seat_number }} <span class="muted">({{ s.price_at_booking|money }})</span></li>
+    {% endfor %}
+  </ul>
+  <div class="res-foot">
+    <span class="muted small">Reservation #{{ r.reservation_id }} · booked {{ r.created_at|dt }} · Total {{ r.total|money }}</span>
+    {% if r.status == 'CONFIRMED' %}
+    <form method="post" action="/reservations/{{ r.reservation_id }}/cancel"
+          onsubmit="return confirm('Cancel this reservation?');">
+      <button type="submit" class="danger">Cancel reservation</button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

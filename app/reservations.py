@@ -2,13 +2,13 @@
 from app.database import get_connection
 from datetime import datetime
 
-class ReservationMissing:
+class ReservationMissing(Exception):
     """Reservation not found"""
 
-class ReservationUnowned:
+class ReservationUnowned(Exception):
     """Reservation not owned by entered user"""
 
-class ReservationPreCancelled:
+class ReservationPreCancelled(Exception):
     """Reservation already cancelled"""
 
 # Function for reserving seat(s) for a performance for the user
