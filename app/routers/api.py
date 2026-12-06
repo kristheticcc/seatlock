@@ -9,7 +9,8 @@ from app.queries import (
     get_user_reservations,
     delete_event,
     get_users,
-    EventNotDeletable
+    EventNotDeletable,
+    get_performance
 )
 from app.reservations import create_reservation, cancel_reservation, ReservationMissing, ReservationUnowned, ReservationPreCancelled
 
@@ -38,10 +39,13 @@ def read_event(event_id: int):
 
 @router.get('/performances/{perf_id}/seats')
 def view_seats_avail(perf_id: int):
-    performance_seats = get_available_seats(perf_id)
-    if not performance_seats:
-        raise HTTPException(status_code = 404, detail = f'Performance {perf_id} not found')
-    return performance_seats
+    if not get_performance(perf_id):
+        raise HTTPException(
+            status_code = 404,
+            detail = f'Performance {perf_id} not found'
+        )
+
+    return get_available_seats(perf_id)
 
 @router.get('/reservations/{user_id}')
 def reservation_history(user_id: int):

@@ -124,3 +124,4 @@ def delete_event(del_event_id):
         'success': True,
         'event_id': del_event_id,
     }
+
