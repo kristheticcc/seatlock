@@ -91,12 +91,14 @@ def get_user_reservations(user_id):
             """, (user_id, ))
             return cur.fetchall()
         
+# Get all users in database
 def get_users():
     with get_connection() as conn:
         with conn.cursor(row_factory = dict_row) as cur:
             cur.execute("SELECT * FROM users;")
             return cur.fetchall()
-        
+
+# Get one specific user from database    
 def get_user(user_id):
     with get_connection() as conn:
         with conn.cursor(row_factory = dict_row) as cur:
@@ -108,6 +110,7 @@ def get_user(user_id):
 
 def delete_event(del_event_id):
     with get_connection() as conn:
+        # Delete event only if no performances share the same event id
         with conn.cursor(row_factory = dict_row) as cur:
             cur.execute("""
                         DELETE FROM events e
@@ -118,6 +121,7 @@ def delete_event(del_event_id):
                                 WHERE p.event_id = e.event_id
                             )   
                         """,(del_event_id,))
+            # Raise error if event is not deletable
             if cur.rowcount == 0:
                 raise EventNotDeletable(f'Event {del_event_id} does not exist or has performances')
     return {
