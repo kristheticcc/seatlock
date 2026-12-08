@@ -64,6 +64,7 @@ The default database name is seatlock, the host is localhost, and PostgreSQL por
 Open the application in a web browser (Link will show in terminal output).
 
 ### Project Structure
+'''
 seatlock/
 |
 |-- app/
@@ -94,6 +95,7 @@ seatlock/
 |-- pyproject.toml          #Project Dependencies
 |-- test_backend.py         #Backend Functionality Tests
 |__ test_rollback.py        #Transaction Rollback Test
+'''
 
 ### Key Features
 - Browse events and scheduled performances.
