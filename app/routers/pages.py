@@ -33,6 +33,7 @@ router = APIRouter()
 def flash(request: Request, text: str, kind: str = 'info') -> None:
     request.session['flash'] = request.session.get('flash', []) + [{'kind': kind, 'text': text}]
 
+# User validation and persistence across transactions
 def render(request: Request, name: str, user=None, **context):
     context['user'] = user
     context['flashes'] = request.session.pop('flash', [])
@@ -43,6 +44,7 @@ def session_user(request: Request):
         return {'user_id': request.session['user_id'], 'full_name': request.session.get('user_name', 'User')}
     return None
 
+# User must be selected to do anything on site
 def require_user(request: Request):
     user_id = request.session.get('user_id')
     user = get_user(user_id) if user_id else None
@@ -129,12 +131,16 @@ def make_reservation(
     perf_id: Annotated[int, Form()],
     seat_ids: Annotated[list[int], Form()] = [],
 ):
+    # Create a reservation for the logged in user
+    # User is sent back to seat selection if something goes wrong
     seats_url = f'/performances/{perf_id}/seats'
+    # Guard against empty submission
     if not seat_ids:
         flash(request, 'Select at least one seat.', 'error')
         return redirect(seats_url)
     try:
         reservation_id = create_reservation(user['user_id'], perf_id, seat_ids)
+    # Error handling for concurrent bookings, value errors, and missing performances
     except ValueError as e:
         flash(request, str(e), 'error')
         return redirect(seats_url)
@@ -149,6 +155,7 @@ def make_reservation(
 
 @router.get('/reservations/{user_id}', response_class=HTMLResponse)
 def reservation_history(request: Request, user_id: int, user: CurrentUser):
+    # Authorization for users, can only look at their own reservations
     if user_id != user['user_id']:
         raise HTTPException(status_code=403, detail='You can only view your own reservations.')
     reservations = group_reservations(get_user_reservations(user_id))
@@ -156,6 +163,7 @@ def reservation_history(request: Request, user_id: int, user: CurrentUser):
 
 @router.post('/reservations/{reservation_id}/cancel')
 def cancel(request: Request, reservation_id: int, user: CurrentUser):
+    # Passing user id lets the service verify ownership
     try:
         cancel_reservation(user['user_id'], reservation_id)
         flash(request, f'Reservation #{reservation_id} cancelled.', 'success')
@@ -171,6 +179,7 @@ def remove_event(request: Request, event_id: int, user: CurrentUser):
         delete_event(event_id)
     except EventNotDeletable as e:
         flash(request, str(e), 'error')
+        # If event still exists, return to its page
         return redirect(f'/events/{event_id}' if get_event(event_id) else '/events')
     flash(request, f'Event {event_id} deleted.', 'success')
     return redirect('/events')

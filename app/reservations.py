@@ -91,6 +91,7 @@ def cancel_reservation(user_id,reservation_id):
      # Serializable transaction
     with get_connection() as conn:
         with conn.cursor() as cur:
+            # Serializable transaction
             cur.execute("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
             cur.execute("""
                         SELECT user_id, status
@@ -99,31 +100,31 @@ def cancel_reservation(user_id,reservation_id):
                         FOR UPDATE
                         """,(reservation_id,))
             row = cur.fetchone()
-
+            # Validate reservation existence
             if row is None:
                 raise ReservationMissing(
                     f'Reservation #{reservation_id} does not exist'
                 )
             
             owner_id, current_status = row
-
+            # Validate user id for protection
             if owner_id != user_id:
                 raise ReservationUnowned(
                     f'Reservation #{reservation_id} not owned by user {user_id}'
                 )
-            
+            # Validate cancellation status
             if current_status == 'CANCELLED':
                 raise ReservationPreCancelled(
                     f'Reservation already has status of cancelled'
                 )
-            
+            # Update cancellation status after all checks are passed
             cur.execute(
                 """
                 UPDATE reservations
                 SET status = 'CANCELLED'
                 WHERE reservation_id = %s
                 """,(reservation_id,))
-            
+    # Return status of true and cancelled reservation id
     return {
         'success': True,
         'reservation_id': reservation_id,
