@@ -64,7 +64,36 @@ The default database name is seatlock, the host is localhost, and PostgreSQL por
 Open the application in a web browser (Link will show in terminal output).
 
 ### Project Structure
-
+seatlock/
+|
+|-- app/
+|   |-- routers/            #Route Handlers and API Endpoints
+|   |-- static/css/         #CSS and JavaScript Files
+|   |-- templates/          #Jinja2 HTML templates
+|   |-- __init__.py         #Marks app as a Python Package
+|   |-- database.py         #Database Connection
+|   |-- errors.py           #Error Handling
+|   |-- queries.oy          #SQL Queries and CRUD operations
+|   |-- reservations.py     #Reservation Transaction Logic
+|   |__ templating.py       #Template Rendering Configuration and Helpers
+|
+|-- db/
+|   |-- indexes.sql         #Database Indexes
+|   |-- reset.sql           #Drops existing tables
+|   |-- schema.sql          #Table Schemas and Constraints
+|   |-- seed.sql            #Sample Data
+|   |-- triggers.sql        #Database Triggers
+|   |__ views.sql           #Database Views
+|
+|-- .env.example            #Example Database Configuration
+|-- .gitignore              #Files excluded from Git
+|-- .python-version         #Pinned Python version
+|-- LICENSE                 #Project License
+|-- README.md               #Project Description
+|-- main.py                 #FastAPI Application Entry Point
+|-- pyproject.toml          #Project Dependencies
+|-- test_backend.py         #Backend Functionality Tests
+|__ test_rollback.py        #Transaction Rollback Test
 
 ### Key Features
 - Browse events and scheduled performances.
